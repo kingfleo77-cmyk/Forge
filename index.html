@@ -545,8 +545,9 @@ async function callModel(sys,msgs,onTok,signal,opt={}){
     const H={'Content-Type':'application/json','x-goog-api-key':st.key};
     const body=tools=>JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,generationConfig:{temperature:+st.temp},...(tools?{tools}:{})});
     let res=await fetch(url,{method:'POST',headers:H,signal,body:body(opt.search?[{google_search:{}},{url_context:{}}]:null)});
-    if(!res.ok&&opt.search&&res.status===400){res=await fetch(url,{method:'POST',headers:H,signal,body:body([{google_search:{}}])});
-      if(!res.ok&&res.status===400){res=await fetch(url,{method:'POST',headers:H,signal,body:body(null)});if(res.ok)toast('Recherche Google indisponible pour ce modèle')}}
+    if(!res.ok&&opt.search&&res.status===400)res=await fetch(url,{method:'POST',headers:H,signal,body:body([{google_search:{}}])});
+    if(!res.ok&&opt.search&&(res.status===400||res.status===429)){res=await fetch(url,{method:'POST',headers:H,signal,body:body(null)});
+      if(res.ok){S.settings.search=false;save();toast('Recherche Google non incluse dans ta clé gratuite : désactivée')}}
     if(!res.ok)throw await apiError(res);
     await readSSE(res,d=>{let j;try{j=JSON.parse(d)}catch(e){return}
       if(j.error)throw new Error(j.error.message);
