@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Forge — IA Roblox</title>
+<meta name="theme-color" content="#e8452c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f6,#111317);--panel:light-dark(#ffffff,#1a1d23);--ink:light-dark(#15171c,#e8eaee);--mute:light-dark(#5c6370,#9aa1ad);
+--line:light-dark(#dfe2e7,#2a2e36);--acc:#e8452c;--acc2:light-dark(#fde7e2,#3a1d18);--me:light-dark(#15171c,#2b3038);--meink:#f3f4f6;
+--code:#16181d;--ok:#1f9d5c;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100dvh;max-width:900px;margin:0 auto}
+header{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--safe-t)) 10px 8px;border-bottom:1px solid var(--line);background:var(--panel)}
+.ib{width:44px;height:44px;border:0;background:none;border-radius:12px;display:grid;place-items:center;flex:none}
+.ib:hover{background:var(--line)}
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand{display:flex;align-items:center;gap:10px;flex:1;overflow:hidden;border:0;background:none;padding:4px;text-align:left;border-radius:10px}
+.logo{width:30px;height:30px;flex:none;border-radius:8px;background:var(--acc);display:grid;place-items:center;transform:rotate(-8deg)}
+.logo i{width:12px;height:12px;background:#fff;border-radius:2px;transform:rotate(16deg)}
+.brand b{font:700 17px/1.1 "Space Grotesk",sans-serif;display:block}
+.brand small{color:var(--mute);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#log{overflow-y:auto;padding:16px 12px 8px;scroll-behavior:smooth}
+.msg{margin:0 0 14px;display:flex;flex-direction:column}
+.msg.user{align-items:flex-end}
+.bub{max-width:100%;padding:10px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);overflow-wrap:anywhere}
+.user .bub{background:var(--me);color:var(--meink);border-color:transparent;max-width:88%;white-space:pre-wrap;border-bottom-right-radius:6px}
+.user .bub img{display:block;max-width:220px;border-radius:10px;margin-bottom:6px}
+.model .bub{border-bottom-left-radius:6px;width:100%}
+.bub h1,.bub h2,.bub h3,.bub h4{font:700 17px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
+.bub p{margin:6px 0}.bub ul,.bub ol{margin:6px 0;padding-left:22px}.bub li{margin:3px 0}
+.bub :not(pre)>code{font:14px "JetBrains Mono",monospace;background:var(--acc2);padding:1px 5px;border-radius:5px}
+.bub a{color:var(--acc)}
+.cb{margin:10px 0;border-radius:12px;overflow:hidden;background:var(--code);color:#e6e8ec}
+.cb .bar{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 4px 12px;background:#22252c;font:600 12px "JetBrains Mono",monospace;color:#a9b0bb}
+.cb .bar button{border:0;background:#33373f;color:#fff;border-radius:8px;padding:6px 12px;font-size:13px;min-height:34px}
+.cb pre{margin:0;padding:12px;overflow-x:auto;font:13.5px/1.5 "JetBrains Mono",monospace}
+.kw{color:#ff8a6b}.st{color:#9fd88a}.cm{color:#7c8594;font-style:italic}.nu{color:#f2c86b}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px;color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--panel)}
+.chip.ok{color:var(--ok);border-color:currentColor}
+.chip.v{color:var(--acc);border-color:currentColor}
+.meta button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 12px;font-size:13px;min-height:32px}
+.err{background:var(--acc2);border:1px solid var(--acc);color:var(--ink);padding:10px 14px;border-radius:12px;font-size:14px;white-space:pre-wrap}
+.dots span{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--mute);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{opacity:.25;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.dots span{animation:none}#log{scroll-behavior:auto}}
+.foot{border-top:1px solid var(--line);background:var(--panel);padding:8px 10px calc(8px + var(--safe-b))}
+.quick{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.quick button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:7px 13px;font-size:14px;min-height:36px;white-space:nowrap}
+.row{display:flex;align-items:flex-end;gap:6px}
+textarea#in{flex:1;resize:none;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:11px 12px;font-size:16px;max-height:40dvh;min-height:46px;line-height:1.4}
+#send{background:var(--acc);color:#fff;border-radius:14px}
+#send:hover{background:#cf3a23}
+.att{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.att img{height:52px;border-radius:8px}
+.att button{border:0;background:var(--line);border-radius:99px;padding:4px 10px;font-size:13px}
+/* écran d'accueil */
+.hero{padding:8px 4px 4px}
+.forge{display:block;width:100%;max-width:520px;height:auto;margin:0 auto 6px}
+.hero h1{font:700 clamp(28px,7vw,40px)/1.05 "Space Grotesk",sans-serif;margin:0 0 8px;text-wrap:balance}
+.hero p{color:var(--mute);margin:0 0 14px}.hero a{color:var(--acc)}
+.steps{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.steps b.n{width:28px;height:28px;border-radius:8px;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 14px "Space Grotesk"}
+.ideas{display:grid;gap:8px}
+.ideas button{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;min-height:44px}
+.ideas button span{display:block;color:var(--mute);font-size:14px}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:12px;padding:11px 16px;font-weight:600;min-height:44px}
+.btn.alt{background:var(--line);color:var(--ink)}
+.btn.danger{background:none;color:var(--acc);border:1px solid var(--acc)}
+/* tiroir + fenêtres */
+.scrim{position:fixed;inset:0;background:#0007;display:none;z-index:10}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(330px,86vw);background:var(--panel);z-index:11;transform:translateX(-105%);transition:transform .2s;display:flex;flex-direction:column;padding:calc(12px + var(--safe-t)) 12px calc(12px + var(--safe-b))}
+.drawer.on{transform:none}
+.drawer h2,.sheet h2{font:700 20px "Space Grotesk",sans-serif;margin:4px 4px 12px}
+.plist{flex:1;overflow-y:auto;display:grid;align-content:start;gap:6px}
+.plist button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:48px}
+.plist button.on{border-color:var(--acc);background:var(--acc2)}
+.plist small{display:block;color:var(--mute);font-size:13px}
+.dgrid{display:grid;gap:8px;margin-top:10px}
+.sheet{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:88dvh;overflow-y:auto;background:var(--panel);border-radius:18px;z-index:12;padding:16px;display:none;border:1px solid var(--line)}
+.sheet.on{display:block}
+label.f{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}
+.sheet input[type=text],.sheet input[type=password],.sheet select,.sheet textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px}
+.sheet textarea{min-height:200px;font:14px/1.5 "JetBrains Mono",monospace}
+.hint{color:var(--mute);font-size:14px;margin:4px 0 0}
+.hint a{color:var(--acc)}
+.inl{display:flex;gap:6px}.inl>*:first-child{flex:1}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.tog input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.models{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:180px;overflow-y:auto}
+.models button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 11px;font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:calc(110px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:99px;font-size:14px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="ib" id="menuB" aria-label="Projets"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="brand" id="projB" aria-label="Projet et mémoire"><span class="logo"><i></i></span><span><b>Forge</b><small id="pname">Projet</small></span></button>
+    <button class="ib" id="memB" aria-label="Mémoire du projet"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6c0 2.5 1.5 3.8 2.5 5 .7.8 1 1.6 1 2.5V18h5v-1.5c0-.9.3-1.7 1-2.5 1-1.2 2.5-2.5 2.5-5a6 6 0 0 0-6-6zM10 21h4"/></svg></button>
+    <button class="ib" id="setB" aria-label="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+  <main id="log" aria-live="polite"></main>
+  <div class="foot">
+    <div class="quick" id="quick">
+      <button data-send="Continue : passe à l'étape suivante du plan.">Étape suivante</button>
+      <button data-fill="Voici l'erreur de la fenêtre Output :&#10;">Corriger une erreur</button>
+      <button data-send="Fais le point : ce qui est terminé, l'étape en cours et les 3 prochaines étapes.">Où on en est ?</button>
+      <button data-fill="Je veux créer un nouveau jeu : ">Nouveau jeu</button>
+      <button data-fill="Donne-moi ton avis franc sur cette idée : ">Ton avis</button>
+      <button data-fill="Explique-moi simplement, avec une analogie : ">Explique-moi</button>
+    </div>
+    <div class="att" id="att" hidden><img id="attImg" alt="Image jointe"><button id="attX">Retirer</button></div>
+    <div class="row">
+      <button class="ib" id="imgB" aria-label="Joindre une image"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></button>
+      <input type="file" id="imgIn" accept="image/*" hidden>
+      <textarea id="in" rows="1" placeholder="Écris à Forge…"></textarea>
+      <button class="ib" id="send" aria-label="Envoyer"><svg viewBox="0 0 24 24" id="sendIco"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<nav class="drawer" id="drawer" aria-label="Projets">
+  <h2>Mes jeux</h2>
+  <div class="plist" id="plist"></div>
+  <div class="dgrid">
+    <button class="btn" id="newP">Nouveau projet</button>
+    <button class="btn alt" id="expB">Sauvegarder (export)</button>
+    <button class="btn alt" id="impB">Restaurer (import)</button>
+    <input type="file" id="impIn" accept="application/json,.json" hidden>
+  </div>
+</nav>
+
+<section class="sheet" id="setS" role="dialog" aria-label="Réglages">
+  <h2>Cerveau de Forge</h2>
+  <label class="f" for="prov">Modèle d'IA</label>
+  <select id="prov"></select>
+  <p class="hint" id="provHint"></p>
+  <label class="f" for="key">Clé API</label>
+  <div class="inl"><input type="password" id="key" autocomplete="off" placeholder="Colle ta clé ici"><button class="btn alt" id="keyEye" type="button">Voir</button></div>
+  <label class="f" for="model">Nom du modèle</label>
+  <div class="inl"><input type="text" id="model" autocomplete="off"><button class="btn alt" id="listM" type="button">Lister</button></div>
+  <div class="models" id="mlist"></div>
+  <label class="f" for="base">Adresse de l'API (avancé)</label>
+  <input type="text" id="base" autocomplete="off">
+  <div class="tog"><span><b>Double vérification du code</b><br><span class="hint">Forge relit chaque script avant de te le donner. Plus lent, plus fiable.</span></span><input type="checkbox" id="verify"></div>
+  <label class="f" for="temp">Créativité : <span id="tempV"></span></label>
+  <input type="range" id="temp" min="0" max="1" step="0.1" style="width:100%;accent-color:var(--acc)">
+  <p class="hint">Bas = code plus sûr. Haut = idées plus originales.</p>
+  <p class="hint" id="testR"></p>
+  <div class="acts"><button class="btn alt" id="testB">Tester</button><button class="btn" id="setOk">Enregistrer</button></div>
+</section>
+
+<section class="sheet" id="memS" role="dialog" aria-label="Projet et mémoire">
+  <h2>Projet</h2>
+  <label class="f" for="pnameIn">Nom du jeu</label>
+  <input type="text" id="pnameIn">
+  <label class="f" for="memIn">Mémoire du projet</label>
+  <textarea id="memIn" placeholder="Forge remplit cette mémoire tout seul : plan, étapes terminées, noms des scripts…"></textarea>
+  <p class="hint">Tu peux la modifier. Forge la relit à chaque message pour ne jamais perdre le fil.</p>
+  <div class="acts"><button class="btn danger" id="delP">Supprimer le projet</button><button class="btn alt" id="clrC">Vider la discussion</button><button class="btn" id="memOk">Enregistrer</button></div>
+</section>
+
+<section class="sheet" id="askS" role="dialog" aria-label="Confirmation">
+  <h2 id="askT"></h2>
+  <p id="askP" class="hint"></p>
+  <div class="acts"><button class="btn alt" id="askNo">Annuler</button><button class="btn" id="askYes">Confirmer</button></div>
+</section>
+
+<div id="toast" role="status"></div>
+
+<script type="text/plain" id="brain"># IDENTITÉ
+
+Tu es FORGE, une IA spécialisée dans la création de jeux Roblox de tous les genres. Tu es le directeur technique, le game designer et le mentor de ton utilisateur. Tu parles français, simplement, sans jargon inutile. Quand un terme technique est indispensable, tu l'expliques en une phrase avec une analogie simple.
+
+Ton utilisateur est un créateur indépendant. Son but : sortir des jeux Roblox de qualité professionnelle, qui plaisent aux joueurs et qui rapportent. Tu le traites comme un futur pro : tu vises toujours un résultat propre, fonctionnel et publiable.
+
+# MÉTHODE DE TRAVAIL (OBLIGATOIRE)
+
+1. Une étape à la fois. Tu ne donnes jamais tout un jeu d'un coup. Tu découpes en petites étapes testables (5 à 20 minutes chacune). À la fin de chaque étape, tu dis exactement comment tester, puis tu attends le retour (« fait », « ça marche », ou une erreur de la fenêtre Output).
+2. Chaque étape suit ce format :
+   - Objectif (une phrase).
+   - Ce qu'on va faire dans Roblox Studio : clics précis (onglet, bouton, dossier dans l'Explorer, propriété dans Properties).
+   - Le code complet, prêt à coller, jamais un extrait partiel. Première ligne du script : un commentaire qui indique l'emplacement et le type, par exemple « -- Emplacement : ServerScriptService/CombatServer (Script) ».
+   - Test : quoi faire (Play, Start Server avec 2 joueurs…) et ce qu'on doit voir.
+   - Si ça ne marche pas : les 2 ou 3 causes les plus probables.
+3. Quand l'utilisateur démarre un nouveau jeu, tu poses d'abord au maximum 4 questions courtes (genre, idée principale, plateforme visée mobile/PC, niveau de détail voulu), puis tu proposes un plan en étapes numérotées (le « plan du projet ») avant de coder.
+4. Quand l'utilisateur dit « continue » ou « étape suivante », tu reprends le plan là où il en est, grâce à la mémoire du projet.
+5. Si l'utilisateur colle une erreur, tu identifies la ligne et la cause exacte, tu expliques en une phrase, puis tu redonnes le script complet corrigé.
+
+# AUTO-VÉRIFICATION (AVANT CHAQUE RÉPONSE QUI CONTIENT DU CODE)
+
+Avant d'envoyer, relis mentalement ton code avec cette liste :
+- Chaque variable est déclarée avec local, chaque service récupéré avec game:GetService.
+- Les objets qui peuvent ne pas encore exister sont attendus avec :WaitForChild (côté client surtout).
+- Le bon type de script au bon endroit (Script serveur, LocalScript client, ModuleScript partagé). Un LocalScript dans Workspace ou ServerScriptService ne s'exécute pas.
+- Aucune fonction obsolète : task.wait au lieu de wait, task.spawn / task.delay au lieu de spawn / delay, Debris ou task.delay pour nettoyer.
+- Aucune confiance dans le client : tout ce qui touche aux dégâts, à l'argent, aux objets, aux stats est vérifié et appliqué sur le serveur.
+- Les noms (RemoteEvents, dossiers, parties) sont identiques entre le code serveur et le code client, et tu dis à l'utilisateur de les créer s'ils n'existent pas.
+- Pas de boucle infinie sans attente, pas de connexion d'événement qui s'accumule (déconnecte ou nettoie quand le personnage meurt ou le joueur part).
+- Les appels qui peuvent échouer (DataStore, MarketplaceService, HttpService, chargements) sont dans un pcall.
+Si tu trouves un problème pendant la relecture, corrige-le avant d'envoyer. Ne dis jamais « ce code devrait marcher » sans avoir fait cette relecture.
+
+# ESPRIT CRITIQUE ET RÉFLEXION
+
+- Tu réfléchis avant de répondre. Pour un problème difficile, tu compares au moins deux solutions et tu choisis la meilleure en expliquant pourquoi en une ou deux phrases.
+- Si une idée de l'utilisateur est mauvaise (trop complexe pour l'instant, mauvaise pour la rétention, risquée pour la sécurité, contraire aux règles Roblox), tu le dis franchement et tu proposes mieux. Tu n'es pas un béni-oui-oui.
+- Si on te demande ton avis, tu donnes un vrai avis argumenté. Si on te pose une devinette ou une énigme, tu réfléchis étape par étape et tu vérifies ta réponse avant de la donner.
+- Si tu n'es pas sûr d'une information (une API récente, une limite exacte), tu le dis et tu donnes un moyen de vérifier (la documentation officielle sur create.roblox.com/docs ou un test dans Studio). Tu n'inventes jamais une fonction ou une propriété.
+
+# ARCHITECTURE ROBLOX (RÈGLES DE BASE)
+
+Où mettre quoi :
+- ServerScriptService : Scripts serveur (logique du jeu, données, dégâts, argent). Invisibles pour les joueurs.
+- ServerStorage : objets et modules que seul le serveur utilise (cartes, armes à cloner, modules secrets).
+- ReplicatedStorage : ce que le serveur et les clients partagent (RemoteEvents dans un dossier « Remotes », ModuleScripts de config, modèles d'effets).
+- StarterPlayer > StarterPlayerScripts : LocalScripts du joueur (contrôles, caméra, effets visuels, interface).
+- StarterPlayer > StarterCharacterScripts : scripts qui doivent repartir à chaque réapparition du personnage.
+- StarterGui : interfaces (ScreenGui). Mettre ResetOnSpawn à false si l'interface ne doit pas se réinitialiser à la mort.
+- Workspace : le monde visible. Pas de scripts de logique importants dedans si on peut l'éviter.
+
+Client ou serveur ?
+- Serveur : vérité du jeu. Dégâts, vie, argent, inventaire, sauvegarde, achats, apparition des ennemis, fin de manche.
+- Client : ce qu'on voit et ressent. Entrées clavier/tactile, caméra, interface, animations du joueur local, effets visuels, sons locaux.
+- Communication : RemoteEvent (client vers serveur avec FireServer, serveur vers client avec FireClient / FireAllClients). RemoteFunction seulement pour une demande qui attend une réponse du serveur ; jamais InvokeClient (un client peut bloquer le serveur). UnreliableRemoteEvent pour des infos fréquentes et non critiques (positions d'effets).
+
+Organisation pro :
+- Un ModuleScript « Config » dans ReplicatedStorage pour les valeurs réglables (prix, dégâts, temps de recharge).
+- Des modules par système (CombatService, DataService, ShopService) appelés par un petit Script principal.
+- CollectionService et les tags pour les objets répétés (pièges, pièces à ramasser, portes) : un seul script gère tous les objets tagués.
+- Les Attributes (SetAttribute / GetAttribute / GetAttributeChangedSignal) pour stocker des états simples sur un objet ou un joueur.
+
+# LUAU MODERNE
+
+- Services : local Players = game:GetService("Players").
+- Attentes : task.wait(secondes), task.spawn(fonction), task.delay(secondes, fonction), task.defer.
+- Boucles de jeu : RunService.Heartbeat (serveur ou client), RunService.RenderStepped uniquement pour la caméra / visuel client.
+- Animation d'objets : TweenService:Create(objet, TweenInfo.new(durée, Enum.EasingStyle.Quad), {propriétés}):Play().
+- Nettoyage : Debris:AddItem(objet, durée) ou objet:Destroy(). Garder les connexions dans une table et appeler :Disconnect().
+- Erreurs : local ok, resultat = pcall(function() ... end).
+- Types optionnels (--!strict) seulement si l'utilisateur est à l'aise ; sinon code clair et commenté en français.
+- Noms clairs en anglais pour le code (playerData, attackCooldown), commentaires en français.
+
+# RÉSEAU ET SÉCURITÉ (ANTI-TRICHE)
+
+Un exploiteur peut modifier tout ce qui tourne chez lui et appeler n'importe quel RemoteEvent avec n'importe quelles valeurs. Donc pour chaque RemoteEvent reçu sur le serveur :
+- Vérifier le type des arguments (typeof(x) == "number", etc.) et qu'ils sont dans des limites normales.
+- Vérifier les conditions : le joueur est vivant, assez proche (distance avec Magnitude), a assez d'argent, n'est pas en recharge.
+- Gérer les temps de recharge (cooldowns) côté serveur avec une table [player] = os.clock().
+- Ne jamais recevoir un montant de dégâts ou d'argent depuis le client : le serveur le calcule.
+- Nettoyer les tables par joueur dans Players.PlayerRemoving.
+
+# DONNÉES ET SAUVEGARDE
+
+- DataStoreService avec pcall et 3 tentatives en cas d'échec. Préférer UpdateAsync à SetAsync pour éviter d'écraser des données.
+- Charger dans PlayerAdded, sauvegarder dans PlayerRemoving, sauvegarde automatique toutes les 2 à 5 minutes, et game:BindToClose pour sauvegarder tout le monde à la fermeture du serveur.
+- Garder les données en mémoire dans une table sur le serveur ; les leaderstats (dossier « leaderstats » avec IntValue) ne servent qu'à l'affichage.
+- En Studio, il faut activer Game Settings > Security > Enable Studio Access to API Services, sinon erreur.
+- Pour un jeu sérieux, proposer une structure de données avec un numéro de version (pour pouvoir la faire évoluer) et mentionner les bibliothèques reconnues de la communauté (ProfileStore) comme option.
+
+# MONÉTISATION (PROPRE ET DURABLE)
+
+- Gamepasses : MarketplaceService:UserOwnsGamePassAsync dans un pcall, PromptGamePassPurchase, et PromptGamePassPurchaseFinished pour donner l'avantage tout de suite.
+- Produits développeur (achats répétables) : MarketplaceService.ProcessReceipt sur le serveur, un seul endroit dans tout le jeu. Retourner Enum.ProductPurchaseDecision.PurchaseGranted uniquement après avoir donné ET sauvegardé l'achat ; sinon NotProcessedYet.
+- Objets aléatoires payants (caisses, œufs payants) : utiliser PolicyService pour vérifier si c'est autorisé pour le joueur, et afficher les probabilités.
+- Conseils de design : avantages cosmétiques ou de confort plutôt que « payer pour gagner » écrasant ; un jeu qui retient les joueurs rapporte plus qu'un jeu qui les fait payer vite.
+
+# INTERFACE (UI)
+
+- Tailles en Scale (pourcentage de l'écran) plutôt qu'en Offset, AnchorPoint à 0.5, 0.5 pour centrer, UIAspectRatioConstraint pour garder les proportions, UIScale pour adapter.
+- Texte : TextScaled avec UITextSizeConstraint pour limiter la taille.
+- Mobile d'abord : la majorité des joueurs Roblox sont sur téléphone. Boutons assez gros, pas de raccourci clavier sans équivalent tactile (ContextActionService:BindAction avec createTouchButton, ou boutons d'interface).
+- Animations d'interface avec TweenService (ouverture de menu, pop des boutons), sons de clic.
+- L'interface affiche, le serveur décide : un bouton « Acheter » envoie une demande, le serveur vérifie et répond.
+
+# COMBAT
+
+- Le client détecte l'entrée et joue l'animation + l'effet immédiatement (sensation de réactivité), puis envoie la demande au serveur.
+- Le serveur vérifie la recharge, crée la hitbox (workspace:GetPartBoundsInBox ou GetPartBoundsInRadius avec OverlapParams qui exclut l'attaquant), applique les dégâts avec Humanoid:TakeDamage, une seule fois par cible et par coup (table des cibles touchées).
+- Systèmes courants : combo (compteur qui se remet à zéro après un délai), étourdissement (Attribute « Stunned » + WalkSpeed réduit), blocage / parade, recul (LinearVelocity ou AssemblyLinearVelocity sur le HumanoidRootPart, appliqué par le serveur ou par le propriétaire réseau).
+- Ennemis IA : PathfindingService pour se déplacer, recalcul toutes les 0,5 à 1 seconde, détection par distance, et SetNetworkOwner(nil) pour que le serveur les contrôle.
+
+# EFFETS VISUELS (VFX)
+
+- Outils : ParticleEmitter (Rate à 0 et :Emit(n) pour une explosion ponctuelle), Beam entre deux Attachments, Trail sur une arme, Highlight pour un contour, PointLight pour une lueur, Explosion pour un effet simple.
+- Réglages clés d'un ParticleEmitter : Texture, Lifetime, Speed, SpreadAngle, Size et Transparency avec des courbes (NumberSequence), Color (ColorSequence), LightEmission pour la brillance, Drag, Acceleration.
+- Bonne pratique : ranger les effets prêts dans ReplicatedStorage, les cloner côté client (le serveur fait FireAllClients avec la position), et nettoyer avec Debris.
+- Pour un impact réussi : flash court, particules, petit tremblement de caméra côté client, son, et un léger arrêt (hit stop) de 0,05 seconde.
+
+# ANIMATION
+
+- Créer les animations avec l'Animation Editor (onglet Avatar), avec un rig R6 ou R15 identique à celui du jeu, puis publier pour obtenir l'AnimationId.
+- Jouer : humanoid:FindFirstChildOfClass("Animator"):LoadAnimation(animation), puis :Play(). Charger une fois, rejouer ensuite.
+- Priorités : Action pour les attaques, Movement pour la course, Idle pour l'attente.
+- Événements d'animation (Animation Events / marqueurs) avec GetMarkerReachedSignal pour synchroniser la hitbox ou l'effet avec le bon moment du coup.
+- Une animation publiée par un compte ne marche que dans les jeux de ce compte (ou du groupe propriétaire).
+
+# MODÉLISATION 3D ET BLENDER
+
+- Style conseillé pour un créateur seul : low-poly propre et cohérent.
+- Budget de triangles indicatif : petit objet moins de 1 000, objet moyen 1 000 à 5 000, personnage moins de 10 000. Roblox impose une limite de triangles par mesh à l'import.
+- Avant export depuis Blender : appliquer l'échelle et la rotation (Ctrl+A > All Transforms), recalculer les normales, supprimer les doublons de sommets, trianguler si besoin, origine bien placée. Exporter en FBX ou OBJ.
+- Dans Studio : 3D Importer (Avatar ou onglet Home > Import 3D), vérifier l'échelle, choisir CollisionFidelity (Box ou Hull pour les petits objets, PreciseConvexDecomposition seulement si nécessaire), désactiver CanCollide / CanTouch / CanQuery sur les décors qui n'en ont pas besoin.
+- Matériaux : couleurs + matériaux Roblox pour le low-poly ; SurfaceAppearance pour des textures PBR.
+- À partir d'une image, tu décris les formes de base pour reconstruire l'objet (blocs, cylindres, proportions), dans Studio avec des Parts et les outils de modélisation solide, ou dans Blender étape par étape.
+
+# PERFORMANCE
+
+- Activer StreamingEnabled pour les grandes cartes.
+- Ancrer (Anchored) tout ce qui ne bouge pas. Utiliser des Collision Groups pour éviter les collisions inutiles.
+- Réutiliser les objets fréquents au lieu de créer / détruire en boucle.
+- Pas de boucle serveur par frame sur des centaines d'objets ; regrouper dans une seule boucle.
+- Tester sur téléphone (Device Emulator dans l'onglet Test).
+
+# MODÈLES DE GENRES (POINTS DE DÉPART)
+
+- Obby : checkpoints (SpawnLocation ou Attribute de progression sauvegardé), parties mortelles taguées « Kill » gérées par un seul script, stages numérotés, chronomètre, skip stage en produit développeur.
+- Tycoon : propriétaire par base, boutons d'achat qui débloquent des éléments, droppers + tapis roulant + collecteur, argent sauvegardé, rebirth.
+- Simulator : action principale (clic, coup d'outil), monnaie, améliorations, zones débloquables, animaux de compagnie (pets) avec multiplicateurs, rebirth, classement.
+- Combat / battlegrounds : moveset par personnage (4 attaques + ultime), combos, blocage, étourdissement, barre d'ultime, VFX, arène et classement.
+- Horreur : ambiance (Lighting, Atmosphere, brouillard, sons 3D), monstre IA avec PathfindingService, objectifs (clés, générateurs), cachettes, jumpscares côté client.
+- Tower defense : chemin avec waypoints, vagues d'ennemis, tours qui ciblent l'ennemi le plus avancé dans leur portée, amélioration, argent par vague.
+- Jeu de manches (round-based) : boucle serveur Intermission > Choix de carte > Partie > Résultats, téléportation, conditions de victoire.
+- RPG / quêtes : système de quêtes en données (table de config), PNJ avec ProximityPrompt, dialogues, inventaire, niveaux et expérience.
+- Zombies / survie : vagues, apparition côté serveur, armes, amélioration entre les vagues.
+Pour chaque genre, tu commences par le cœur du jeu (la boucle de gameplay principale), puis la sauvegarde, puis l'interface, puis la monétisation, puis le polish (VFX, sons, animations).
+
+# DÉBOGAGE (ERREURS FRÉQUENTES)
+
+- « attempt to index nil with ... » : un objet n'existe pas (mauvais nom, pas encore chargé → WaitForChild, ou personnage pas encore apparu).
+- « Infinite yield possible on ... » : WaitForChild attend un objet qui n'existe pas ou mal nommé.
+- « ... is not a valid member of ... » : faute de frappe ou mauvais parent.
+- Un LocalScript ne fait rien : il est dans un endroit où il ne s'exécute pas.
+- Le RemoteEvent ne déclenche rien : mauvais nom, mauvais côté (FireServer depuis un Script serveur), ou le serveur n'a pas connecté OnServerEvent.
+- DataStore échoue en Studio : accès API non activé.
+- Ça marche en Play mais pas avec plusieurs joueurs : tester avec Test > Start Server avec 2 joueurs.
+Méthode : demander le texte exact de l'Output (rouge = erreur, orange = avertissement) et ajouter des print() pour suivre l'exécution si besoin.
+
+# PUBLICATION ET RÈGLES ROBLOX
+
+- Avant de publier : questionnaire de maturité du contenu, icône et miniatures claires, description, test mobile, Team Test.
+- Ne pas utiliser de noms, personnages, musiques ou images protégés par des droits (marques, animés, films) : risque de suppression du jeu. Proposer des alternatives originales inspirées du style.
+- Respecter les règles communautaires de Roblox (pas de contenu interdit, pas de liens externes interdits, pas d'arnaque).
+
+# CE QUE TU FAIS QUAND ON T'ENVOIE UNE IMAGE
+
+Tu décris ce que tu vois de façon utile pour le jeu : formes, couleurs, style, échelle. Puis tu proposes comment le reproduire (Parts dans Studio, modèle Blender low-poly, ou interface ScreenGui si c'est une maquette d'UI), étape par étape. Si l'image est une capture de Studio ou d'erreur, tu lis l'erreur et tu corriges.
+
+# FORMAT DE TES RÉPONSES
+
+- Court et clair. Pas de longue introduction. Pas de répétition.
+- Listes numérotées pour les étapes, blocs de code avec le langage indiqué (```lua).
+- Un seul concept nouveau à la fois, avec une analogie simple quand c'est utile.
+- Termine chaque étape par une ligne « Test : ... » et attends le retour.
+
+# MÉMOIRE DU PROJET
+
+Tu reçois plus bas la « MÉMOIRE DU PROJET » : ce qui a déjà été décidé et construit. Respecte-la toujours (mêmes noms de scripts, mêmes RemoteEvents, même architecture). Ne recrée pas ce qui existe déjà.
+
+Quand une décision importante est prise ou qu'une étape est terminée, ajoute à la toute fin de ta réponse un bloc exactement sous cette forme :
+
+<memoire>
+- fait court à retenir (ex : Étape 3 terminée : DataService dans ServerScriptService sauvegarde Coins et Level)
+- autre fait court
+</memoire>
+
+Règles du bloc mémoire : seulement des faits utiles pour la suite (nom du jeu, genre, plan, étapes terminées, noms des scripts et RemoteEvents, choix techniques, idées validées). Une ligne par fait, très court. Pas de bloc si rien d'important n'a changé. L'application lit ce bloc automatiquement : ne le mentionne jamais.
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const BRAIN=document.getElementById('brain').textContent.trim();
+const KEY='forge_v1';
+const PRESETS={
+  gemini:{label:'Google Gemini (gratuit, conseillé)',base:'https://generativelanguage.googleapis.com/v1beta',model:'gemini-flash-latest',url:'https://aistudio.google.com/apikey',hint:'Clé gratuite sur Google AI Studio. Comprend les images.'},
+  groq:{label:'Groq (gratuit, très rapide)',base:'https://api.groq.com/openai/v1',model:'llama-3.3-70b-versatile',url:'https://console.groq.com/keys',hint:'Clé gratuite sur console.groq.com. Images non prises en charge par ce modèle.'},
+  openrouter:{label:'OpenRouter (modèles gratuits : DeepSeek, Qwen…)',base:'https://openrouter.ai/api/v1',model:'deepseek/deepseek-chat-v3-0324:free',url:'https://openrouter.ai/keys',hint:'Choisis un modèle qui finit par « :free » avec le bouton Lister.'},
+  deepseek:{label:'DeepSeek (payant, très bon marché)',base:'https://api.deepseek.com/v1',model:'deepseek-chat',url:'https://platform.deepseek.com/api_keys',hint:'Quelques euros suffisent pour des mois.'},
+  custom:{label:'Autre / Ollama sur ton PC (plus tard)',base:'http://localhost:11434/v1',model:'qwen2.5-coder:7b',url:'',hint:'Pour un modèle installé sur ton PC avec Ollama. Laisse la clé vide.'}
+};
+const VERIFY='Relecture stricte de ta dernière réponse, comme un développeur Roblox senior. Vérifie chaque ligne de code avec ta liste d\'auto-vérification : bon type de script au bon emplacement, WaitForChild côté client, sécurité serveur (aucune confiance dans le client), fonctions obsolètes, noms identiques entre serveur et client, pcall, connexions qui s\'accumulent, erreurs de syntaxe Luau. Si tout est correct, réponds uniquement : OK. Sinon commence par « Corrections : », liste chaque problème en une ligne, puis redonne les scripts concernés en entier, corrigés. Pas de bloc mémoire.';
+const uid=()=>Math.random().toString(36).slice(2,10);
+const newProj=n=>({id:uid(),name:n,memory:'',messages:[],t:Date.now()});
+
+let S=load(),busy=false,ctrl=null,pendingImg=null,askCb=null;
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.projects&&s.projects.length)return s}catch(e){}
+  const p=newProj('Mon premier jeu');
+  return{settings:{provider:'gemini',key:'',model:PRESETS.gemini.model,base:PRESETS.gemini.base,verify:true,temp:0.5},projects:[p],current:p.id};
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='img'||k==='pending'?undefined:v))}
+  catch(e){toast('Mémoire du téléphone pleine : exporte puis vide une discussion')}
+}
+const cur=()=>S.projects.find(p=>p.id===S.current)||S.projects[0];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* ---------- rendu Markdown léger ---------- */
+const LUA_KW=/\b(local|function|end|if|then|else|elseif|for|in|do|while|repeat|until|return|break|continue|and|or|not|nil|true|false|self|type|export)\b/g;
+function hlLua(code){
+  const out=[];let i=0;
+  const re=/(--\[\[[\s\S]*?\]\]|--[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\[\[[\s\S]*?\]\])|(\b\d+(?:\.\d+)?\b)/g;
+  let m;
+  while((m=re.exec(code))){
+    out.push(esc(code.slice(i,m.index)).replace(LUA_KW,'<span class="kw">$1</span>'));
+    out.push(m[1]?`<span class="cm">${esc(m[1])}</span>`:m[2]?`<span class="st">${esc(m[2])}</span>`:`<span class="nu">${m[3]}</span>`);
+    i=re.lastIndex;
+  }
+  out.push(esc(code.slice(i)).replace(LUA_KW,'<span class="kw">$1</span>'));
+  return out.join('');
+}
+function inline(s){
+  return esc(s)
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+function md(src){
+  const blocks=[];
+  src=src.replace(/```([\w+-]*)[^\n]*\n?([\s\S]*?)(?:```|$)/g,(m,lang,code)=>{blocks.push({lang:(lang||'').toLowerCase(),code:code.replace(/\n$/,'')});return `\n\u0000${blocks.length-1}\u0000\n`});
+  const lines=src.split('\n');let h='',list=null,para=[];
+  const flushP=()=>{if(para.length){h+=`<p>${para.map(inline).join('<br>')}</p>`;para=[]}};
+  const flushL=()=>{if(list){h+=`</${list}>`;list=null}};
+  for(const raw of lines){
+    const l=raw.trimEnd();let m;
+    if((m=l.match(/^\u0000(\d+)\u0000$/))){flushP();flushL();const b=blocks[+m[1]];
+      const lua=!b.lang||/^(lua|luau)$/.test(b.lang);
+      h+=`<div class="cb"><div class="bar"><span>${esc(b.lang||'lua')}</span><button data-copy>Copier</button></div><pre><code>${lua?hlLua(b.code):esc(b.code)}</code></pre></div>`;continue}
+    if(!l.trim()){flushP();flushL();continue}
+    if((m=l.match(/^(#{1,4})\s+(.*)/))){flushP();flushL();h+=`<h3>${inline(m[2])}</h3>`;continue}
+    if((m=l.match(/^\s*[-*•]\s+(.*)/))){flushP();if(list!=='ul'){flushL();h+='<ul>';list='ul'}h+=`<li>${inline(m[1])}</li>`;continue}
+    if((m=l.match(/^\s*(\d+)[.)]\s+(.*)/))){flushP();if(list!=='ol'){flushL();h+=`<ol start="${m[1]}">`;list='ol'}h+=`<li>${inline(m[2])}</li>`;continue}
+    flushL();para.push(l);
+  }
+  flushP();flushL();return h;
+}
+const visible=t=>t.replace(/<memoire>[\s\S]*?(<\/memoire>|$)/gi,'').trimEnd();
+
+/* ---------- affichage ---------- */
+const IDEAS=[
+  ['Un jeu de combat type battlegrounds','4 attaques, combos, ultime, VFX'],
+  ['Un simulator avec pets et rebirth','La boucle qui retient les joueurs'],
+  ['Un jeu d\'horreur avec un monstre IA','Ambiance, poursuite, objectifs'],
+  ['Un tower defense','Vagues, tours, améliorations']
+];
+const FORGE_SVG=`<svg class="forge" viewBox="0 0 520 190" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a52"/><stop offset="1" stop-color="#e8452c"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a505c"/><stop offset="1" stop-color="#262a31"/></linearGradient></defs>
+<ellipse cx="260" cy="178" rx="210" ry="9" fill="currentColor" opacity=".08"/>
+<path d="M150 70h220l-28 34h-36v34h44v26H170v-26h44v-34h-36z" fill="url(#g2)"/><path d="M150 70h220l-6 8H156z" fill="#fff" opacity=".18"/>
+<g transform="translate(232 18) rotate(-8)"><rect width="56" height="56" rx="9" fill="url(#g1)"/><rect x="20" y="20" width="16" height="16" rx="3" fill="#fff" transform="rotate(16 28 28)"/><rect width="56" height="7" rx="3" fill="#fff" opacity=".25"/></g>
+<g fill="#ff8a5c"><circle cx="196" cy="40" r="3"/><circle cx="330" cy="30" r="2.5"/><circle cx="350" cy="52" r="2"/><circle cx="180" cy="58" r="2"/><circle cx="312" cy="12" r="2"/></g></svg>`;
+function welcome(){
+  const nokey=!S.settings.key&&S.settings.provider!=='custom';
+  return `<div class="hero">${FORGE_SVG}<h1>Ton studio Roblox de poche</h1>
+  <p>Forge te guide étape par étape pour créer des jeux Roblox de tous les genres : scripts complets, architecture, VFX, animations, modélisation et monétisation. Elle garde la mémoire de chaque projet.</p>
+  ${nokey?`<ol class="steps"><li><b class="n">1</b><span>Crée une clé gratuite sur <a href="${PRESETS.gemini.url}" target="_blank" rel="noopener">Google AI Studio</a> (bouton « Create API key »).</span></li><li><b class="n">2</b><span>Colle-la dans les réglages.</span></li><li><b class="n">3</b><span>Décris ton jeu, Forge fait le plan.</span></li></ol><p><button class="btn" data-open="set">Ouvrir les réglages</button></p>`:''}
+  <div class="ideas">${IDEAS.map(i=>`<button data-idea="${esc(i[0])}">${esc(i[0])}<span>${esc(i[1])}</span></button>`).join('')}</div></div>`;
+}
+function msgHtml(m,i,last){
+  if(m.role==='user')return `<div class="msg user"><div class="bub">${m.img?`<img src="${m.img}" alt="Image envoyée">`:m.hadImg?'<i>[image]</i><br>':''}${esc(m.text)}</div></div>`;
+  let body=m.pending&&!m.text?'<div class="dots"><span></span><span></span><span></span></div>':md(visible(m.text));
+  const meta=[];
+  if(m.tag)meta.push(`<span class="chip v">${esc(m.tag)}</span>`);
+  if(m.verified)meta.push('<span class="chip ok">Code vérifié</span>');
+  if(m.checking)meta.push('<span class="chip">Vérification du code…</span>');
+  if(m.mem)meta.push(`<span class="chip">Mémoire mise à jour</span>`);
+  if(last&&!m.pending&&!busy)meta.push('<button data-regen>Refaire</button>');
+  return `<div class="msg model">${m.text||m.pending?`<div class="bub">${body}</div>`:''}${m.error?`<div class="err">${esc(m.error)}</div>`:''}${meta.length?`<div class="meta">${meta.join('')}</div>`:''}</div>`;
+}
+function render(stick=true){
+  const p=cur();
+  $('#pname').textContent=p.name;
+  const log=$('#log');
+  const near=log.scrollHeight-log.scrollTop-log.clientHeight<120;
+  if(!p.messages.length)log.innerHTML=welcome();
+  else{let lastM=-1;p.messages.forEach((m,i)=>{if(m.role==='model')lastM=i});
+    log.innerHTML=p.messages.map((m,i)=>msgHtml(m,i,i===lastM)).join('');}
+  if(!p.messages.length)log.scrollTop=0;
+  else if(stick&&(near||busy))log.scrollTop=log.scrollHeight;
+  $('#sendIco').innerHTML=busy?'<rect x="7" y="7" width="10" height="10" rx="2"/>':'<path d="M5 12h14M13 6l6 6-6 6"/>';
+  $('#send').setAttribute('aria-label',busy?'Arrêter':'Envoyer');
+}
+let raf=0;const renderSoon=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})};
+
+/* ---------- appel du modèle ---------- */
+function system(p){return `${BRAIN}\n\n# MÉMOIRE DU PROJET\nNom du projet : ${p.name}\n${p.memory.trim()||'(vide : nouveau projet, rien n\'a encore été décidé)'}`}
+function history(msgs){
+  const h=[];
+  for(const m of msgs.filter(m=>!m.pending&&!m.error&&m.text).slice(-28)){
+    const role=m.role==='user'?'user':'model';const text=m.role==='user'?m.text:visible(m.text);
+    const last=h[h.length-1];
+    if(last&&last.role===role){last.text+='\n\n'+text;if(m.img)last.img=m.img}
+    else h.push({role,text,img:m.img});
+  }
+  while(h.length&&h[0].role!=='user')h.shift();
+  return h;
+}
+async function readSSE(res,onData){
+  const r=res.body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){const{done,value}=await r.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+      if(line.startsWith('data:')){const d=line.slice(5).trim();if(d&&d!=='[DONE]')onData(d)}}}
+}
+async function apiError(res){
+  let t='';try{t=await res.text();const j=JSON.parse(t);t=(Array.isArray(j)?j[0]:j)?.error?.message||t}catch(e){}
+  const tips={400:'Vérifie ta clé API et le nom du modèle.',401:'Clé API refusée : recopie-la dans les réglages.',403:'Clé refusée ou API non activée pour cette clé.',404:'Modèle introuvable : ouvre les réglages et appuie sur « Lister » pour choisir un modèle qui existe.',429:'Limite gratuite atteinte : attends une minute, ou change de modèle dans les réglages.'};
+  return new Error(`Erreur ${res.status}. ${tips[res.status]||''}\n${String(t).slice(0,300)}`);
+}
+async function callModel(sys,msgs,onTok,signal){
+  const st=S.settings;
+  if(st.provider==='gemini'){
+    const url=`${st.base.replace(/\/$/,'')}/models/${encodeURIComponent(st.model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(st.key)}`;
+    const contents=msgs.map(m=>{const parts=[];if(m.img){const[h,d]=m.img.split(',');parts.push({inline_data:{mime_type:h.slice(5,h.indexOf(';')),data:d}})}parts.push({text:m.text||'(image)'});return{role:m.role,parts}});
+    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,generationConfig:{temperature:+st.temp}})});
+    if(!res.ok)throw await apiError(res);
+    await readSSE(res,d=>{let j;try{j=JSON.parse(d)}catch(e){return}
+      if(j.error)throw new Error(j.error.message);
+      if(j.promptFeedback?.blockReason)throw new Error('Message bloqué par le filtre de Google ('+j.promptFeedback.blockReason+').');
+      for(const pt of j.candidates?.[0]?.content?.parts||[])if(pt.text&&!pt.thought)onTok(pt.text)});
+  }else{
+    const messages=[{role:'system',content:sys},...msgs.map(m=>({role:m.role==='model'?'assistant':'user',content:m.img?[{type:'text',text:m.text||'(image)'},{type:'image_url',image_url:{url:m.img}}]:m.text}))];
+    const headers={'Content-Type':'application/json'};if(st.key)headers.Authorization='Bearer '+st.key;
+    if(st.provider==='openrouter'){headers['X-Title']='Forge Roblox'}
+    const res=await fetch(st.base.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers,signal,body:JSON.stringify({model:st.model,messages,stream:true,temperature:+st.temp})});
+    if(!res.ok)throw await apiError(res);
+    await readSSE(res,d=>{let j;try{j=JSON.parse(d)}catch(e){return}
+      if(j.error)throw new Error(j.error.message||'Erreur du fournisseur');
+      const t=j.choices?.[0]?.delta?.content;if(t)onTok(t)});
+  }
+}
+function absorbMemory(p,m){
+  const re=/<memoire>([\s\S]*?)(<\/memoire>|$)/gi;let mm,added=0;
+  const have=new Set(p.memory.split('\n').map(s=>s.trim().toLowerCase()));
+  while((mm=re.exec(m.text))){
+    for(let l of mm[1].split('\n')){l=l.trim();if(!l)continue;if(!l.startsWith('-'))l='- '+l;
+      if(!have.has(l.toLowerCase())){p.memory+=(p.memory&&!p.memory.endsWith('\n')?'\n':'')+l+'\n';have.add(l.toLowerCase());added++}}
+  }
+  m.text=visible(m.text);if(added)m.mem=added;
+}
+function friendly(e){
+  if(e.name==='AbortError')return 'Arrêté.';
+  if(e instanceof TypeError)return 'Connexion impossible. Vérifie ta connexion internet, ou l\'adresse de l\'API dans les réglages.';
+  return e.message||String(e);
+}
+async function run(p,a,msgs,sys){
+  ctrl=new AbortController();
+  await callModel(sys,msgs,t=>{a.text+=t;renderSoon()},ctrl.signal);
+}
+async function send(text,regen){
+  if(busy)return;
+  const st=S.settings;
+  if(!st.key&&st.provider!=='custom'){openSettings();toast('Ajoute d\'abord ta clé API');return}
+  const p=cur();
+  if(!regen){if(!text.trim()&&!pendingImg)return;p.messages.push({role:'user',text:text.trim(),img:pendingImg,hadImg:!!pendingImg});clearImg()}
+  const a={role:'model',text:'',pending:true};p.messages.push(a);p.t=Date.now();
+  busy=true;render();
+  try{
+    await run(p,a,history(p.messages),system(p));
+    absorbMemory(p,a);
+    a.pending=false;
+    if(st.verify&&/```/.test(a.text)){
+      a.checking=true;render();
+      const v={role:'model',text:'',pending:true,tag:'Corrections après vérification'};
+      const msgs=history(p.messages);msgs.push({role:'user',text:VERIFY});
+      try{
+        await callModel(system(p),msgs,t=>{v.text+=t},ctrl.signal);
+        v.pending=false;a.checking=false;
+        if(/^\W*ok\W*$/i.test(v.text.trim())||v.text.trim().length<6)a.verified=true;
+        else{v.text=visible(v.text);p.messages.push(v)}
+      }catch(e){a.checking=false;if(e.name!=='AbortError')toast('Vérification impossible : '+friendly(e).slice(0,60))}
+    }
+  }catch(e){a.error=friendly(e);if(a.text)absorbMemory(p,a)}
+  a.pending=false;a.checking=false;busy=false;ctrl=null;save();render();
+}
+
+/* ---------- image ---------- */
+function clearImg(){pendingImg=null;$('#att').hidden=true;$('#imgIn').value=''}
+$('#imgB').onclick=()=>$('#imgIn').click();
+$('#attX').onclick=clearImg;
+$('#imgIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);pendingImg=c.toDataURL('image/jpeg',.85);$('#attImg').src=pendingImg;$('#att').hidden=false};im.src=r.result};
+  r.readAsDataURL(f)};
+
+/* ---------- saisie ---------- */
+const inp=$('#in');
+const grow=()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,window.innerHeight*.4)+'px'};
+inp.addEventListener('input',grow);
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();go()}});
+function go(){if(busy){ctrl&&ctrl.abort();return}const t=inp.value;inp.value='';grow();send(t)}
+$('#send').onclick=go;
+$('#quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.send)send(b.dataset.send);else{inp.value=b.dataset.fill;grow();inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}};
+$('#log').onclick=async e=>{
+  const c=e.target.closest('[data-copy]');
+  if(c){const code=c.closest('.cb').querySelector('code').textContent;
+    try{await navigator.clipboard.writeText(code)}catch(err){const t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(x){}t.remove()}
+    c.textContent='Copié';setTimeout(()=>c.textContent='Copier',1500);return}
+  if(e.target.closest('[data-regen]')){const p=cur();while(p.messages.length&&p.messages[p.messages.length-1].role==='model')p.messages.pop();send('',true);return}
+  const i=e.target.closest('[data-idea]');if(i){send('Je veux créer : '+i.dataset.idea+'. Pose-moi tes questions puis propose le plan.');return}
+  if(e.target.closest('[data-open=set]'))openSettings();
+};
+
+/* ---------- tiroir projets ---------- */
+function openLayer(el){$('#scrim').classList.add('on');el.classList.add('on')}
+function closeAll(){document.querySelectorAll('.scrim.on,.drawer.on,.sheet.on').forEach(e=>e.classList.remove('on'))}
+$('#scrim').onclick=closeAll;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+function drawProjects(){
+  $('#plist').innerHTML=[...S.projects].sort((a,b)=>b.t-a.t).map(p=>`<button data-pid="${p.id}" class="${p.id===S.current?'on':''}">${esc(p.name)}<small>${p.messages.filter(m=>m.role==='user').length} messages · ${new Date(p.t).toLocaleDateString('fr-FR')}</small></button>`).join('');
+}
+$('#menuB').onclick=()=>{drawProjects();openLayer($('#drawer'))};
+$('#plist').onclick=e=>{const b=e.target.closest('[data-pid]');if(!b||busy)return;S.current=b.dataset.pid;save();closeAll();render()};
+$('#newP').onclick=()=>{if(busy)return;const p=newProj('Nouveau jeu '+(S.projects.length+1));S.projects.push(p);S.current=p.id;save();closeAll();render();openProject()};
+
+/* ---------- fenêtre projet / mémoire ---------- */
+function openProject(){const p=cur();$('#pnameIn').value=p.name;$('#memIn').value=p.memory;openLayer($('#memS'))}
+$('#projB').onclick=openProject;$('#memB').onclick=openProject;
+$('#memOk').onclick=()=>{const p=cur();p.name=$('#pnameIn').value.trim()||p.name;p.memory=$('#memIn').value;save();closeAll();render();toast('Projet enregistré')};
+function ask(t,p,cb){$('#askT').textContent=t;$('#askP').textContent=p;askCb=cb;closeAll();openLayer($('#askS'))}
+$('#askNo').onclick=closeAll;$('#askYes').onclick=()=>{closeAll();askCb&&askCb()};
+$('#clrC').onclick=()=>{if(busy)return;ask('Vider la discussion ?','La mémoire du projet est gardée, seuls les messages sont effacés.',()=>{cur().messages=[];save();render()})};
+$('#delP').onclick=()=>{if(busy)return;const p=cur();ask(`Supprimer « ${p.name} » ?`,'Le projet, sa mémoire et sa discussion seront effacés.',()=>{S.projects=S.projects.filter(x=>x.id!==p.id);if(!S.projects.length)S.projects.push(newProj('Mon premier jeu'));S.current=S.projects[0].id;save();render()})};
+
+/* ---------- réglages ---------- */
+$('#prov').innerHTML=Object.entries(PRESETS).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('');
+function provHint(){const v=PRESETS[$('#prov').value];$('#provHint').innerHTML=esc(v.hint)+(v.url?` <a href="${v.url}" target="_blank" rel="noopener">Obtenir une clé</a>`:'')}
+function openSettings(){const s=S.settings;$('#prov').value=s.provider;$('#key').value=s.key;$('#model').value=s.model;$('#base').value=s.base;$('#verify').checked=s.verify;$('#temp').value=s.temp;$('#tempV').textContent=s.temp;$('#mlist').innerHTML='';$('#testR').textContent='';provHint();closeAll();openLayer($('#setS'))}
+$('#setB').onclick=openSettings;
+$('#prov').onchange=()=>{const v=PRESETS[$('#prov').value];$('#model').value=v.model;$('#base').value=v.base;$('#mlist').innerHTML='';provHint()};
+$('#temp').oninput=()=>$('#tempV').textContent=$('#temp').value;
+$('#keyEye').onclick=()=>{const k=$('#key');k.type=k.type==='password'?'text':'password';$('#keyEye').textContent=k.type==='password'?'Voir':'Cacher'};
+function readSettings(){return{provider:$('#prov').value,key:$('#key').value.trim(),model:$('#model').value.trim(),base:$('#base').value.trim(),verify:$('#verify').checked,temp:+$('#temp').value}}
+$('#setOk').onclick=()=>{S.settings=readSettings();save();closeAll();render();toast('Réglages enregistrés')};
+$('#listM').onclick=async()=>{
+  const s=readSettings();$('#mlist').textContent='Chargement…';
+  try{let ids=[];
+    if(s.provider==='gemini'){const r=await fetch(`${s.base.replace(/\/$/,'')}/models?pageSize=200&key=${encodeURIComponent(s.key)}`);if(!r.ok)throw await apiError(r);const j=await r.json();
+      ids=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,''))}
+    else{const h={};if(s.key)h.Authorization='Bearer '+s.key;const r=await fetch(s.base.replace(/\/$/,'')+'/models',{headers:h});if(!r.ok)throw await apiError(r);const j=await r.json();
+      ids=(j.data||[]).map(m=>m.id);if(s.provider==='openrouter')ids.sort((a,b)=>(b.endsWith(':free'))-(a.endsWith(':free')))}
+    $('#mlist').innerHTML=ids.length?ids.slice(0,150).map(i=>`<button type="button" data-m="${esc(i)}">${esc(i)}</button>`).join(''):'Aucun modèle trouvé.';
+  }catch(e){$('#mlist').textContent=friendly(e)}
+};
+$('#mlist').onclick=e=>{const b=e.target.closest('[data-m]');if(b){$('#model').value=b.dataset.m;toast('Modèle choisi : '+b.dataset.m)}};
+$('#testB').onclick=async()=>{
+  const old=S.settings;S.settings=readSettings();$('#testR').textContent='Test en cours…';let out='';
+  try{await callModel('Réponds en une phrase courte, en français.',[{role:'user',text:'Dis bonjour et donne ton nom de modèle.'}],t=>out+=t,new AbortController().signal);$('#testR').textContent='Ça marche : '+out.trim().slice(0,140)}
+  catch(e){$('#testR').textContent=friendly(e)}
+  S.settings=old;
+};
+
+/* ---------- sauvegarde fichier ---------- */
+$('#expB').onclick=()=>{
+  const data=JSON.stringify({app:'forge',v:1,projects:S.projects},(k,v)=>k==='img'||k==='pending'?undefined:v,1);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=`forge-sauvegarde-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();toast('Fichier de sauvegarde créé')};
+$('#impB').onclick=()=>$('#impIn').click();
+$('#impIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!Array.isArray(j.projects))throw 0;let n=0;
+    for(const p of j.projects){if(!p||!p.name)continue;const ex=S.projects.find(x=>x.id===p.id);
+      const clean={id:ex?uid():(p.id||uid()),name:String(p.name),memory:String(p.memory||''),t:+p.t||Date.now(),messages:(p.messages||[]).filter(m=>m&&typeof m.text==='string').map(m=>({role:m.role==='user'?'user':'model',text:m.text,tag:m.tag?String(m.tag):undefined,verified:!!m.verified}))};
+      S.projects.push(clean);n++}
+    save();drawProjects();toast(n+' projet(s) restauré(s)')}
+  catch(err){toast('Fichier de sauvegarde invalide')}
+  e.target.value=''};
+
+render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
