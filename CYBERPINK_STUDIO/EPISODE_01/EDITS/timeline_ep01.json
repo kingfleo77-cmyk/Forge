@@ -1,0 +1,180 @@
+{
+ "fps": 30,
+ "sr": 48000,
+ "scenes": [
+  {
+   "id": "SC01",
+   "title": "La beauté d'une planète condamnée",
+   "start": 0.0,
+   "end": 18.4,
+   "frame_start": 1,
+   "frame_end": 552
+  },
+  {
+   "id": "SC02",
+   "title": "Les trois amis",
+   "start": 18.4,
+   "end": 32.4,
+   "frame_start": 553,
+   "frame_end": 972
+  },
+  {
+   "id": "SC03",
+   "title": "L'alerte",
+   "start": 32.4,
+   "end": 45.5,
+   "frame_start": 973,
+   "frame_end": 1365
+  },
+  {
+   "id": "SC04",
+   "title": "Le message interdit",
+   "start": 45.5,
+   "end": 62.767,
+   "frame_start": 1366,
+   "frame_end": 1883
+  },
+  {
+   "id": "SC05",
+   "title": "Le choix",
+   "start": 62.767,
+   "end": 76.6,
+   "frame_start": 1884,
+   "frame_end": 2298
+  },
+  {
+   "id": "SC06",
+   "title": "Le dernier coucher de soleil",
+   "start": 76.6,
+   "end": 92.5,
+   "frame_start": 2299,
+   "frame_end": 2775
+  }
+ ],
+ "lines": [
+  {
+   "id": "s1a",
+   "scene": "SC01",
+   "start": 1.8,
+   "end": 6.144,
+   "text": "Il existait autrefois une planète où la nuit ne tombait jamais vraiment."
+  },
+  {
+   "id": "s1b",
+   "scene": "SC01",
+   "start": 6.744,
+   "end": 13.277,
+   "text": "Cyberpink brillait jour et nuit, protégée par une énergie que personne n'avait jamais osé remettre en question."
+  },
+  {
+   "id": "s1c",
+   "scene": "SC01",
+   "start": 14.077,
+   "end": 17.213,
+   "text": "Jusqu'au jour où cette lumière commença à mourir."
+  },
+  {
+   "id": "s2a",
+   "scene": "SC02",
+   "start": 19.0,
+   "end": 23.339,
+   "text": "Parmi les derniers habitants à croire encore en leur avenir se trouvaient trois amis."
+  },
+  {
+   "id": "s2b",
+   "scene": "SC02",
+   "start": 23.839,
+   "end": 26.42,
+   "text": "Léo, Naya et Kaël."
+  },
+  {
+   "id": "s2c",
+   "scene": "SC02",
+   "start": 27.02,
+   "end": 31.488,
+   "text": "Ils ignoraient encore que cette journée allait changer leurs vies à jamais."
+  },
+  {
+   "id": "s3a",
+   "scene": "SC03",
+   "start": 34.2,
+   "end": 38.631,
+   "text": "Ce qu'ils prenaient pour une simple panne était en réalité le début de la fin."
+  },
+  {
+   "id": "s3b",
+   "scene": "SC03",
+   "start": 39.331,
+   "end": 44.289,
+   "text": "Le Cœur Rose, source de vie de toute la planète, venait d'atteindre un niveau critique."
+  },
+  {
+   "id": "s4a",
+   "scene": "SC04",
+   "start": 46.7,
+   "end": 51.894,
+   "text": "Pourtant, au milieu de cette catastrophe, un ancien secret venait de refaire surface."
+  },
+  {
+   "id": "s4b",
+   "scene": "SC04",
+   "start": 52.494,
+   "end": 56.176,
+   "text": "Quelque part dans l'espace existait encore une planète habitable."
+  },
+  {
+   "id": "s4c",
+   "scene": "SC04",
+   "start": 56.676,
+   "end": 58.678,
+   "text": "Un dernier vaisseau attendait ses passagers."
+  },
+  {
+   "id": "s4d",
+   "scene": "SC04",
+   "start": 59.378,
+   "end": 61.37,
+   "text": "Mais il ne pouvait en sauver que deux."
+  },
+  {
+   "id": "s5a",
+   "scene": "SC05",
+   "start": 63.767,
+   "end": 67.934,
+   "text": "Ils avaient passé leur vie à imaginer leur avenir ensemble."
+  },
+  {
+   "id": "s5b",
+   "scene": "SC05",
+   "start": 68.734,
+   "end": 74.391,
+   "text": "Mais désormais, leur avenir tenait dans un vaisseau capable d'en sauver seulement deux."
+  },
+  {
+   "id": "s6a",
+   "scene": "SC06",
+   "start": 77.6,
+   "end": 79.883,
+   "text": "Ils avaient trouvé un moyen de survivre."
+  },
+  {
+   "id": "s6b",
+   "scene": "SC06",
+   "start": 80.583,
+   "end": 87.681,
+   "text": "Mais pour atteindre ce vaisseau, ils allaient devoir découvrir ce que Cyberpink avait tenté de cacher pendant toutes ces années."
+  },
+  {
+   "id": "s6c",
+   "scene": "SC06",
+   "start": 88.581,
+   "end": 90.703,
+   "text": "Et le temps leur était déjà compté."
+  }
+ ],
+ "end_card": {
+  "start": 92.5,
+  "end": 98.5
+ },
+ "duration": 98.5
+}

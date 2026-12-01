@@ -1,0 +1,18 @@
+# id|texte affiché (sous-titres)|texte prononcé (phonétique TTS)
+s1a|Il existait autrefois une planète où la nuit ne tombait jamais vraiment.|Il existait autrefois, une planète, où la nuit ne tombait jamais vraiment.
+s1b|Cyberpink brillait jour et nuit, protégée par une énergie que personne n'avait jamais osé remettre en question.|Saïbeur-pinke brillait jour et nuit, protégée par une énergie, que personne n'avait jamais osé remettre en question.
+s1c|Jusqu'au jour où cette lumière commença à mourir.|Jusqu'au jour où cette lumière... commença à mourir.
+s2a|Parmi les derniers habitants à croire encore en leur avenir se trouvaient trois amis.|Parmi les derniers habitants à croire encore en leur avenir, se trouvaient trois amis.
+s2b|Léo, Naya et Kaël.|Léo. Naya. Et Kaël.
+s2c|Ils ignoraient encore que cette journée allait changer leurs vies à jamais.|Ils ignoraient encore, que cette journée allait changer leurs vies, à jamais.
+s3a|Ce qu'ils prenaient pour une simple panne était en réalité le début de la fin.|Ce qu'ils prenaient pour une simple panne, était en réalité, le début de la fin.
+s3b|Le Cœur Rose, source de vie de toute la planète, venait d'atteindre un niveau critique.|Le Cœur Rose, source de vie de toute la planète, venait d'atteindre un niveau critique.
+s4a|Pourtant, au milieu de cette catastrophe, un ancien secret venait de refaire surface.|Pourtant, au milieu de cette catastrophe, un ancien secret venait de refaire surface.
+s4b|Quelque part dans l'espace existait encore une planète habitable.|Quelque part dans l'espace, existait encore une planète habitable.
+s4c|Un dernier vaisseau attendait ses passagers.|Un dernier vaisseau attendait ses passagers.
+s4d|Mais il ne pouvait en sauver que deux.|Mais il ne pouvait en sauver... que deux.
+s5a|Ils avaient passé leur vie à imaginer leur avenir ensemble.|Ils avaient passé leur vie, à imaginer leur avenir, ensemble.
+s5b|Mais désormais, leur avenir tenait dans un vaisseau capable d'en sauver seulement deux.|Mais désormais, leur avenir tenait dans un vaisseau, capable d'en sauver, seulement deux.
+s6a|Ils avaient trouvé un moyen de survivre.|Ils avaient trouvé un moyen de survivre.
+s6b|Mais pour atteindre ce vaisseau, ils allaient devoir découvrir ce que Cyberpink avait tenté de cacher pendant toutes ces années.|Mais pour atteindre ce vaisseau, ils allaient devoir découvrir, ce que Saïbeur-pinke avait tenté de cacher, pendant toutes ces années.
+s6c|Et le temps leur était déjà compté.|Et le temps... leur était déjà compté.
