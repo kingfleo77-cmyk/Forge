@@ -609,7 +609,16 @@ def build_vehicles(c, seed=5):
 
 # ------------------------------------------------------------------ hologrammes publicitaires
 
-def holo_mat(name, img_file, strength=6.0, color=None):
+def flip_backface_uv(nb, uv_socket):
+    """U miroir sur la face arrière : le texte d'un hologramme se lit à l'endroit des deux côtés."""
+    geo = nb.n("ShaderNodeNewGeometry")
+    sep = nb.n("ShaderNodeSeparateXYZ"); nb.link(uv_socket, sep.inputs[0])
+    u = nb.math("MULTIPLY_ADD", geo.outputs["Backfacing"], nb.math("SUBTRACT", 1.0, nb.math("MULTIPLY", sep.outputs[0], 2.0)), sep.outputs[0])
+    comb = nb.n("ShaderNodeCombineXYZ"); nb.set(comb.inputs[0], u); nb.link(sep.outputs[1], comb.inputs[1])
+    return comb.outputs[0]
+
+
+def holo_mat(name, img_file, strength=6.0, color=None, flip_back=False):
     m = bpy.data.materials.get(name)
     if m:
         return m
@@ -619,7 +628,8 @@ def holo_mat(name, img_file, strength=6.0, color=None):
     out = nb.n("ShaderNodeOutputMaterial")
     tex = nb.n("ShaderNodeTexImage")
     tex.image = bpy.data.images.load(os.path.join(TEX, img_file), check_existing=True)
-    tc = nb.n("ShaderNodeTexCoord"); nb.link(tc.outputs["UV"], tex.inputs[0])
+    tc = nb.n("ShaderNodeTexCoord")
+    nb.link(flip_backface_uv(nb, tc.outputs["UV"]) if flip_back else tc.outputs["UV"], tex.inputs[0])
     alpha = nb.value("Alpha", 1.0)
     fl = nb.value("Flicker", 1.0)
     # lignes de balayage

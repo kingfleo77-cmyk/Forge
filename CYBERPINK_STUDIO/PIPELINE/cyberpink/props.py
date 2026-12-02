@@ -162,7 +162,7 @@ def build_holograms(c, device_root):
     anchor.location = (0.0, 0.10, 0.30)
     planes = {}
     for s in HOLO_STATES:
-        m = holo_mat("HOLO_" + s, s + ".png", 4.5)
+        m = holo_mat("HOLO_" + s, s + ".png", 4.5, flip_back=True)
         m.node_tree.nodes["Alpha"].outputs[0].default_value = 0.0
         p = plane("HOLO_" + s, c, 0.32, 0.40, m, (0, 0.004 * len(planes), 0), (math.radians(-12), 0, 0))
         p.parent = anchor

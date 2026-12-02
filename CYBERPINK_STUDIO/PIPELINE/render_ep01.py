@@ -13,7 +13,8 @@ EP = os.path.join(ROOT, "EPISODE_01")
 arg = lambda k, d=None: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 res = int(arg("--res", 67)); samples = int(arg("--samples", 4))
 
-bpy.ops.wm.open_mainfile(filepath=os.path.join(EP, "SCENES", "EP01_MASTER_v001.blend"))
+MASTER = arg("--master", "EP01_MASTER_v002.blend")
+bpy.ops.wm.open_mainfile(filepath=os.path.join(EP, "SCENES", MASTER))
 meta = json.load(open(os.path.join(EP, "SCENES", "ep01_scenes.json")))
 
 

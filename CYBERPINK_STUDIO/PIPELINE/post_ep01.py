@@ -173,19 +173,27 @@ def subtitle_frame(img, t):
     return img
 
 
+VBITRATE = os.environ.get("VBITRATE", "6500k")   # ~80 Mo / épisode (< 100 Mo, limite GitHub par fichier)
+
+
 def encode(subs=False):
+    """H.264 High, 2 passes à débit cible (le grain image rend le CRF 18 énorme : ~48 Mb/s)."""
     name = "CYBERPINK_EP01_LeDernierCoucherDeSoleil" + ("_soustitres" if subs else "") + ".mp4"
     out = os.path.join(FINAL, name)
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-           "-i", AUDIO, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-profile:v", "high",
-           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "-shortest", out]
-    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    for f in range(1, TOTAL + 1):
-        im = Image.open(os.path.join(POST, f"{f:04d}.jpg")).convert("RGB")
-        if subs:
-            im = subtitle_frame(im, (f - 1) / FPS)
-        p.stdin.write(im.tobytes())
-    p.stdin.close(); p.wait()
+    log = os.path.join(POST, "x264_2pass")
+    for npass in (1, 2):
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+               "-i", AUDIO, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "slow", "-b:v", VBITRATE,
+               "-maxrate", "12M", "-bufsize", "24M", "-pass", str(npass), "-passlogfile", log, "-profile:v", "high",
+               "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "-shortest"]
+        cmd += ["-f", "mp4", os.devnull] if npass == 1 else [out]
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        for f in range(1, TOTAL + 1):
+            im = Image.open(os.path.join(POST, f"{f:04d}.jpg")).convert("RGB")
+            if subs:
+                im = subtitle_frame(im, (f - 1) / FPS)
+            p.stdin.write(im.tobytes())
+        p.stdin.close(); p.wait()
     print("[mp4]", out)
 
 
@@ -198,7 +206,11 @@ if __name__ == "__main__":
     if "--encode-only" not in sys.argv:
         from multiprocessing import Pool
         with Pool(int(os.environ.get("JOBS", "2"))) as pool:
-            for i, _ in enumerate(pool.imap(process, range(1, TOTAL + 1), chunksize=8)):
+            frames = range(1, TOTAL + 1)
+            if "--frames" in sys.argv:   # ex. --frames 1366-1557,2038-2100 : ne refinit que ces images
+                frames = [f for r in sys.argv[sys.argv.index("--frames") + 1].split(",")
+                          for f in range(int(r.split("-")[0]), int(r.split("-")[1]) + 1)]
+            for i, _ in enumerate(pool.imap(process, frames, chunksize=8)):
                 if i % 300 == 0:
                     print("[post]", i, flush=True)
     encode(False)
