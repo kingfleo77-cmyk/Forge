@@ -11,7 +11,7 @@ CYBERPINK_STUDIO/
   ASSETS/         VFX/textures (hologrammes, publicités fictives) · SOUND (22 sons originaux réutilisables)
   EPISODE_01/
     EDITS/        decoupage_ep01.md (24 plans) · timeline_ep01.json · ep01_sous_titres.srt
-    SCENES/       EP01_MASTER_v001.blend (6 scènes) + EP01_SC01…SC06_v001.blend
+    SCENES/       EP01_MASTER_v002.blend (version de rendu, 6 scènes) · v001 + EP01_SC01…SC06_v001.blend
     AUDIO/        NARRATION/ · MUSIC/ · SFX/ · ep01_mix.wav (-14 LUFS)
     RENDERS/      tests/ (planches de contrôle) — les images de rendu ne sont pas versionnées
     FINAL/        CYBERPINK_EP01_LeDernierCoucherDeSoleil.mp4 (+ version sous-titrée)
@@ -28,7 +28,7 @@ Narration : `pip install mycroft-mimic3-tts gruut-lang-fr "setuptools<70"` + voi
 | Musique / bruitages / mix | `python audio_music.py && python audio_sfx.py && python audio_mix.py` (scipy) |
 | Textures | `python3 textures.py` |
 | Personnages | `BPY build_characters.py` (+ `--sheet` pour la planche de test) |
-| Scènes de l'épisode | `BPY build_episode01.py` |
+| Scènes de l'épisode | `BPY build_episode01.py` (v001) puis `BPY patch_ep01_v002.py` (v002 : hologrammes lisibles de dos) |
 | Contrôle du découpage | `BPY render_ep01.py --stills --res 33` |
 | Rendu | `./render_all.sh` (`RES=100` pour du 1080×1920 natif, `SAMPLES=…`) |
 | Post-production + MP4 | `python3 post_ep01.py` |
@@ -51,6 +51,8 @@ Narration : `pip install mycroft-mimic3-tts gruut-lang-fr "setuptools<70"` + voi
   Elle reste reconnaissable comme une voix de synthèse : pour une diffusion, un comédien ou un moteur TTS haut de gamme
   est recommandé — il suffit de remplacer les fichiers de `NARRATION/proc/` (mêmes noms) et relancer le mix.
 - **Musique et bruitages** : entièrement synthétisés (aucun droit tiers) — fonctionnels mais au timbre synthétique.
+- **Export** : H.264 High 2 passes à 6,5 Mb/s (~82 Mo). Le grain image rendait un CRF 18 énorme (~48 Mb/s, 590 Mo),
+  au-delà de la limite de 100 Mo par fichier de GitHub. Débit modifiable : `VBITRATE=20M python3 post_ep01.py --encode-only`.
 - **Polices** : Inter et JetBrains Mono (SIL Open Font License).
 - **Règle « aucun dialogue »** : respectée — bouches toujours fermées ; émotions par sourcils, yeux, regard, tête,
   posture, gestes ; le sourire (`face_mouth_smile`) n'est utilisé dans aucune expression.
